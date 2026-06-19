@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Second Brain</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0c0f;--s1:#13131a;--s2:#1a1a24;--s3:#22222f;
+  --border:#2c2c3e;--border2:#3a3a50;
+  --accent:#6c63ff;--accent-glow:rgba(108,99,255,0.15);
+  --violet:#9b8ef5;--cyan:#5eead4;--amber:#fcd34d;--rose:#fb7185;--green:#4ade80;
+  --text:#ddddf0;--text2:#9999b8;--text3:#55556a;
+  --mono:'IBM Plex Mono',monospace;--sans:'Noto Sans KR',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+nav{height:50px;background:var(--s1);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:10px;flex-shrink:0}
+.nav-logo{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--violet);display:flex;align-items:center;gap:7px}
+.nav-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.nav-tabs{display:flex;gap:2px;margin-left:8px}
+.nav-tab{padding:5px 13px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;color:var(--text2);border:none;background:transparent;transition:all .15s;font-family:var(--sans)}
+.nav-tab:hover{color:var(--text);background:var(--s3)}
+.nav-tab.on{background:var(--accent);color:#fff}
+.nav-sp{flex:1}
+.nav-btn{padding:5px 12px;border-radius:6px;font-size:12px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;transition:all .15s;font-family:var(--sans)}
+.nav-btn:hover{border-color:var(--accent);color:var(--text)}
+#login-btn{background:var(--accent);border-color:var(--accent);color:#fff}
+.pill{font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:20px;background:var(--s3);border:1px solid var(--border);color:var(--text3)}
+.app{flex:1;display:flex;overflow:hidden}
+.sidebar{width:220px;background:var(--s1);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.sb-label{font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--text3);padding:10px 14px 4px;display:flex;align-items:center;justify-content:space-between}
+.sb-add{width:18px;height:18px;border-radius:4px;background:var(--s3);border:1px solid var(--border);color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .15s;line-height:1}
+.sb-add:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.note-list{flex:1;overflow-y:auto;padding:4px 8px 10px}
+.note-item{padding:7px 8px;border-radius:7px;cursor:pointer;border:1px solid transparent;transition:all .15s;margin-bottom:2px}
+.note-item:hover{background:var(--s2);border-color:var(--border)}
+.note-item.active{background:var(--accent-glow);border-color:var(--accent)}
+.note-title{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note-meta{font-size:10px;color:var(--text3);margin-top:2px;font-family:var(--mono)}
+.note-tags{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap}
+.mini-tag{font-size:9px;padding:1px 5px;border-radius:3px;background:var(--s3);color:var(--text3);font-family:var(--mono)}
+.cal-list{padding:0 8px 8px;display:flex;flex-direction:column;gap:4px;max-height:160px;overflow-y:auto}
+.cal-item{padding:7px 8px;border-radius:7px;background:var(--s2);border:1px solid var(--border);cursor:pointer;transition:all .15s;border-left:3px solid var(--accent)}
+.cal-item:hover{border-color:var(--accent);background:var(--accent-glow)}
+.cal-title{font-size:11px;font-weight:500}
+.cal-time{font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:2px}
+.cal-empty{font-size:11px;color:var(--text3);text-align:center;padding:10px 6px;line-height:1.6}
+#view-notes{flex:1;display:flex;overflow:hidden}
+.editor{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.editor-bar{height:46px;background:var(--s1);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 14px;gap:8px;flex-shrink:0}
+.ed-title{flex:1;background:transparent;border:none;color:var(--text);font-family:var(--sans);font-size:14px;font-weight:600;outline:none}
+.ed-title::placeholder{color:var(--text3)}
+.btn-save{padding:6px 14px;border-radius:6px;background:var(--accent);border:none;color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--sans)}
+.btn-del{padding:6px 10px;border-radius:6px;background:transparent;border:1px solid var(--border);color:var(--text3);font-size:12px;cursor:pointer;font-family:var(--sans);transition:all .15s}
+.btn-del:hover{border-color:var(--rose);color:var(--rose)}
+.editor-body{flex:1;display:flex;overflow:hidden}
+.editor-left{flex:1;padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;min-width:0}
+.editor-right{width:200px;border-left:1px solid var(--border);background:var(--s1);overflow-y:auto;flex-shrink:0}
+textarea.body-input{flex:1;min-height:240px;background:var(--s2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--mono);font-size:12.5px;line-height:1.75;padding:14px;resize:none;outline:none;transition:border-color .2s}
+textarea.body-input:focus{border-color:var(--accent)}
+textarea.body-input::placeholder{color:var(--text3)}
+.tag-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tag-input{background:var(--s2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--mono);font-size:11px;padding:4px 10px;outline:none;width:130px;transition:border-color .2s}
+.tag-input:focus{border-color:var(--accent)}
+.tag-chip{font-size:10px;padding:3px 8px;border-radius:4px;background:rgba(108,99,255,.18);border:1px solid rgba(108,99,255,.35);color:var(--violet);font-family:var(--mono);cursor:pointer}
+.tag-chip:hover{background:rgba(251,113,133,.18);border-color:var(--rose);color:var(--rose)}
+.er-sec{padding:10px 12px;border-bottom:1px solid var(--border)}
+.er-label{font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.bl-item{font-size:11px;padding:5px 7px;border-radius:6px;background:var(--s2);border:1px solid var(--border);color:var(--cyan);cursor:pointer;margin-bottom:3px;transition:all .15s;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bl-item:hover{border-color:var(--cyan)}
+.no-link{font-size:10px;color:var(--text3);line-height:1.6}
+.ai-panel{width:280px;background:var(--s1);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0}
+.ai-hdr{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.ai-hdr-t{font-size:12px;font-weight:600}
+.ai-hdr-s{font-size:10px;color:var(--text3);margin-top:1px}
+.ai-run{margin:10px;padding:9px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#9b8ef5);border:none;color:#fff;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--sans)}
+.ai-run:hover{opacity:.85}
+.ai-run:disabled{opacity:.4;cursor:not-allowed}
+.ai-body{flex:1;overflow-y:auto;padding:8px}
+.ai-empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--text3);text-align:center;padding:20px}
+.ai-empty-icon{font-size:26px;opacity:.35}
+.ai-empty-txt{font-size:11px;line-height:1.6}
+.spin{width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-block{background:var(--s2);border:1px solid var(--border);border-radius:9px;margin-bottom:7px;overflow:hidden}
+.ai-bh{padding:7px 11px;border-bottom:1px solid var(--border);font-size:9px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;display:flex;align-items:center;gap:5px}
+.ai-bb{padding:9px 11px;font-size:11.5px;line-height:1.75;color:#c0c0d8;white-space:pre-wrap}
+.ai-block.sum .ai-bh{color:var(--cyan)}
+.ai-block.conn .ai-bh{color:var(--violet)}
+.ai-block.idea .ai-bh{color:var(--amber)}
+.ai-block.act .ai-bh{color:var(--green)}
+.ai-tags{display:flex;flex-wrap:wrap;gap:4px;padding:7px 11px;border-top:1px solid var(--border)}
+.ai-tag{font-size:10px;padding:2px 7px;border-radius:4px;background:rgba(108,99,255,.15);border:1px solid rgba(108,99,255,.3);color:var(--violet);font-family:var(--mono)}
+.copy-md{width:calc(100% - 20px);margin:0 10px 10px;padding:7px;border-radius:7px;background:var(--s3);border:1px solid var(--border);color:var(--text2);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;font-family:var(--sans);transition:all .2s}
+.copy-md:hover{border-color:var(--accent);color:var(--text)}
+#view-graph{flex:1;overflow:hidden;display:none;flex-direction:column}
+.graph-bar{height:46px;background:var(--s1);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:10px;flex-shrink:0}
+canvas#gc{flex:1;cursor:grab}
+canvas#gc:active{cursor:grabbing}
+#view-meeting{flex:1;overflow:hidden;display:none;flex-direction:column}
+.meet-body{flex:1;overflow-y:auto;padding:16px;display:flex;gap:14px}
+.meet-form{flex:1;display:flex;flex-direction:column;gap:11px}
+.fl{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);display:block;margin-bottom:5px}
+.fi{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--sans);font-size:13px;padding:9px 12px;outline:none;transition:border-color .2s}
+.fi:focus{border-color:var(--accent)}
+.fi.ta{resize:vertical;min-height:90px;line-height:1.6;font-family:var(--mono);font-size:12px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.meet-ai{width:260px;flex-shrink:0;display:flex;flex-direction:column;gap:8px}
+.meet-ai-box{flex:1;background:var(--s2);border:1px solid var(--border);border-radius:10px;min-height:180px;overflow-y:auto;padding:10px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:50;display:none;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--s1);border:1px solid var(--border2);border-radius:14px;padding:24px;width:420px;max-width:92vw}
+.modal h2{font-size:15px;margin-bottom:5px}
+.modal p{font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.6}
+.mi{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:var(--mono);font-size:12px;padding:9px 11px;outline:none;margin-bottom:10px}
+.mi:focus{border-color:var(--accent)}
+.mrow{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text2);padding:7px 14px;border-radius:7px;font-size:12px;cursor:pointer;font-family:var(--sans)}
+.btn-acc{background:var(--accent);border:none;color:#fff;padding:7px 14px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--sans)}
+.hint{background:var(--s2);border:1px solid var(--border);border-radius:7px;padding:10px 12px;font-size:11px;color:var(--text3);line-height:1.7;margin-bottom:14px}
+.hint a{color:var(--violet);text-decoration:none}
+#login-screen{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px}
+.login-box{background:var(--s1);border:1px solid var(--border2);border-radius:16px;padding:32px;width:380px;text-align:center}
+.login-logo{font-family:var(--mono);font-size:20px;font-weight:600;color:var(--violet);margin-bottom:6px;display:flex;align-items:center;justify-content:center;gap:8px}
+.login-sub{font-size:12px;color:var(--text3);margin-bottom:24px;line-height:1.6}
+.google-btn{width:100%;padding:11px;border-radius:9px;border:1px solid var(--border2);background:var(--s2);color:var(--text);font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--sans);transition:all .2s;margin-bottom:10px}
+.google-btn:hover{border-color:var(--accent);background:var(--accent-glow)}
+.google-icon{width:18px;height:18px}
+.anthropic-inp{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--mono);font-size:12px;padding:10px 12px;outline:none;margin-bottom:10px;text-align:left}
+.anthropic-inp:focus{border-color:var(--accent)}
+.start-btn{width:100%;padding:11px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#9b8ef5);border:none;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--sans)}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--s2);border:1px solid var(--border2);border-radius:9px;padding:10px 16px;font-size:12px;z-index:99;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+</style>
+</head>
+<body>
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">🧠 Second Brain</div>
+    <div class="login-sub">구글 계정으로 로그인하면<br>Drive · Calendar가 자동 연동돼요</div>
+    <button class="google-btn" onclick="googleLogin()">
+      <svg class="google-icon" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      Google로 로그인 (Drive · Calendar 연동)
+    </button>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:12px">+</div>
+    <input class="anthropic-inp" id="login-apikey" type="password" placeholder="Anthropic API 키 (sk-ant-...)" />
+    <button class="start-btn" onclick="startApp()">시작하기 →</button>
+    <div style="font-size:10px;color:var(--text3);margin-top:12px;line-height:1.6">API 키는 이 브라우저에만 저장돼요</div>
+  </div>
+</div>
+<nav>
+  <div class="nav-logo"><div class="nav-dot"></div>Second Brain</div>
+  <div class="nav-tabs">
+    <button class="nav-tab on" onclick="showView('notes')">📝 노트</button>
+    <button class="nav-tab" onclick="showView('graph')">🕸️ 그래프</button>
+    <button class="nav-tab" onclick="showView('meeting')">📅 회의</button>
+  </div>
+  <div class="nav-sp"></div>
+  <span class="pill" id="note-count">0 notes</span>
+  <span class="pill" id="user-email" style="color:var(--cyan)"></span>
+  <button class="nav-btn" id="login-btn" onclick="googleLogin()">🔗 Google 연동</button>
+  <button class="nav-btn" onclick="openSettings()">⚙️</button>
+</nav>
+<div class="app">
+  <div class="sidebar">
+    <div class="sb-label">오늘 일정 <button class="sb-add" onclick="fetchCal()">↻</button></div>
+    <div class="cal-list" id="cal-list"><div class="cal-empty">Google 연동 후<br>일정이 표시돼요</div></div>
+    <div class="sb-label" style="margin-top:4px">노트 <button class="sb-add" onclick="newNote()">+</button></div>
+    <div class="note-list" id="note-list"></div>
+  </div>
+  <div id="view-notes">
+    <div class="editor">
+      <div class="editor-bar">
+        <input class="ed-title" id="ed-title" placeholder="노트 제목..." />
+        <button class="btn-del" onclick="deleteNote()">삭제</button>
+        <button class="btn-save" onclick="saveNote()">저장</button>
+      </div>
+      <div class="editor-body">
+        <div class="editor-left">
+          <div>
+            <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:5px">태그</div>
+            <div class="tag-row" id="tag-row">
+              <input class="tag-input" id="tag-input" placeholder="#태그 입력 후 Enter" onkeydown="addTag(event)" />
+            </div>
+          </div>
+          <textarea class="body-input" id="ed-body" placeholder="내용을 입력하세요...&#10;&#10;[[다른노트이름]] 으로 링크를 만들 수 있어요."></textarea>
+        </div>
+        <div class="editor-right">
+          <div class="er-sec">
+            <div class="er-label">백링크</div>
+            <div id="bl-list"><div class="no-link">이 노트를 참조하는<br>노트가 없어요</div></div>
+          </div>
+          <div class="er-sec">
+            <div class="er-label">연결된 노트</div>
+            <div id="ol-list"><div class="no-link">[[노트이름]] 으로<br>링크를 만들어보세요</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ai-panel">
+      <div class="ai-hdr">
+        <div style="font-size:18px">✨</div>
+        <div><div class="ai-hdr-t">AI 분석</div><div class="ai-hdr-s">연결고리를 찾아드려요</div></div>
+      </div>
+      <button class="ai-run" id="ai-btn" onclick="runAI('note')">✨ 이 노트 분석</button>
+      <div class="ai-body" id="ai-body">
+        <div class="ai-empty">
+          <div class="ai-empty-icon">🧠</div>
+          <div class="ai-empty-txt">노트 저장 후<br><strong style="color:var(--violet)">분석하기</strong>를 눌러보세요</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="view-graph">
+    <div class="graph-bar">
+      <span style="font-size:13px;font-weight:600">🕸️ 지식 그래프</span>
+      <span class="pill" id="graph-sub">노트를 추가하면 연결이 보여요</span>
+    </div>
+    <canvas id="gc"></canvas>
+  </div>
+  <div id="view-meeting">
+    <div class="editor-bar">
+      <span style="font-size:13px;font-weight:600">📅 회의록 생성</span>
+      <div class="nav-sp"></div>
+      <button class="btn-save" onclick="runAI('meeting')">✨ AI 회의록 생성</button>
+    </div>
+    <div class="meet-body">
+      <div class="meet-form">
+        <div class="frow">
+          <div><label class="fl">회의 제목</label><input class="fi" id="m-title" placeholder="Q3 기획 회의" /></div>
+          <div><label class="fl">날짜/시간</label><input class="fi" id="m-time" placeholder="2025-06-09 14:00" /></div>
+        </div>
+        <div><label class="fl">참석자</label><input class="fi" id="m-att" placeholder="김철수, 이영희" /></div>
+        <div><label class="fl">회의 내용</label><textarea class="fi ta" id="m-body" placeholder="- 신제품 론칭 일정&#10;- 마케팅 예산 검토"></textarea></div>
+        <div><label class="fl">추가 맥락 (선택)</label><input class="fi" id="m-ctx" placeholder="지난 회의에서 A안 보류됨" /></div>
+      </div>
+      <div class="meet-ai">
+        <div style="font-size:11px;color:var(--text3);line-height:1.6">AI가 회의록을 정리하고 Drive에 자동 저장돼요.</div>
+        <div class="meet-ai-box" id="meet-ai-body">
+          <div class="ai-empty"><div class="ai-empty-icon">📋</div><div class="ai-empty-txt">내용 입력 후<br>AI 회의록 생성을 눌러보세요</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="settings-overlay">
+  <div class="modal">
+    <h2>⚙️ 설정</h2>
+    <p>Anthropic API 키를 변경할 수 있어요.</p>
+    <div class="hint">🔑 <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → API Keys</div>
+    <label style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);display:block;margin-bottom:5px">Anthropic API Key</label>
+    <input type="password" class="mi" id="s-apikey" placeholder="sk-ant-api03-..." />
+    <div class="mrow">
+      <button class="btn-ghost" onclick="closeSettings()">취소</button>
+      <button class="btn-acc" onclick="saveSettings()">저장</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const CLIENT_ID='521232046043-hgf6e9sqsd929f3qjbb8sqkvi5eqt16l.apps.googleusercontent.com';
+const SCOPES='https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/userinfo.email';
+const FOLDER_NAME='SecondBrain';
+let notes=[],currentId=null,currentTags=[],accessToken=null,folderId=null,dragging=null,dragOffX=0,dragOffY=0,lastMD='',graphAnim=null;
+window.onload=()=>{
+  const k=localStorage.getItem('sb_apikey');
+  if(k)document.getElementById('login-apikey').value=k;
+  if(window.location.hash.includes('access_token')){
+    const p=new URLSearchParams(window.location.hash.slice(1));
+    accessToken=p.get('access_token');
+    localStorage.setItem('sb_gtoken',accessToken);
+    window.location.hash='';
+  }
+  const t=localStorage.getItem('sb_gtoken');
+  if(t)accessToken=t;
+};
+function googleLogin(){
+  const r=window.location.origin+window.location.pathname;
+  const u=`https://accounts.google.com/o/oauth2/v2/auth?client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(r)}&response_type=token&scope=${encodeURIComponent(SCOPES)}&prompt=consent`;
+  window.location.href=u;
+}
+async function startApp(){
+  const k=document.getElementById('login-apikey').value.trim();
+  if(!k){alert('Anthropic API 키를 입력해주세요!');return;}
+  localStorage.setItem('sb_apikey',k);
+  document.getElementById('login-screen').style.display='none';
+  if(accessToken){await getUserInfo();await initDriveFolder();await loadNotesFromDrive();await fetchCal();document.getElementById('login-btn').style.display='none';}
+  else{notes=JSON.parse(localStorage.getItem('sb_notes_local')||'[]');renderNoteList();if(notes.length)loadNote(notes[0].id);else newNote();}
+}
+async function getUserInfo(){try{const r=await fetch('https://www.googleapis.com/oauth2/v2/userinfo',{headers:{Authorization:`Bearer ${accessToken}`}});const d=await r.json();document.getElementById('user-email').textContent=d.email||'';}catch(e){}}
+async function initDriveFolder(){
+  try{
+    const r=await fetch(`https://www.googleapis.com/drive/v3/files?q=name='${FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false&fields=files(id,name)`,{headers:{Authorization:`Bearer ${accessToken}`}});
+    const d=await r.json();
+    if(d.files&&d.files.length>0){folderId=d.files[0].id;}
+    else{const cr=await fetch('https://www.googleapis.com/drive/v3/files',{method:'POST',headers:{Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json'},body:JSON.stringify({name:FOLDER_NAME,mimeType:'application/vnd.google-apps.folder'})});const cd=await cr.json();folderId=cd.id;}
+  }catch(e){console.error(e);}
+}
+async function loadNotesFromDrive(){
+  if(!accessToken||!folderId){renderNoteList();if(notes.length)loadNote(notes[0].id);else newNote();return;}
+  try{
+    const r=await fetch(`https://www.googleapis.com/drive/v3/files?q='${folderId}' in parents and name contains '.json' and trashed=false&fields=files(id,name,modifiedTime)&orderBy=modifiedTime desc`,{headers:{Authorization:`Bearer ${accessToken}`}});
+    const d=await r.json();notes=[];
+    for(const f of(d.files||[])){const cr=await fetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`,{headers:{Authorization:`Bearer ${accessToken}`}});const n=await cr.json();notes.push(n);}
+    renderNoteList();if(notes.length)loadNote(notes[0].id);else newNote();toast(`📂 ${notes.length}개 노트 불러왔어요`);
+  }catch(e){console.error(e);renderNoteList();newNote();}
+}
+async function saveToDrive(note){
+  if(!accessToken||!folderId){localStorage.setItem('sb_notes_local',JSON.stringify(notes));return;}
+  try{
+    const content=JSON.stringify(note),filename=`${note.id}.json`;
+    const r=await fetch(`https://www.googleapis.com/drive/v3/files?q='${folderId}' in parents and name='${filename}' and trashed=false&fields=files(id)`,{headers:{Authorization:`Bearer ${accessToken}`}});
+    const d=await r.json();
+    if(d.files&&d.files.length>0){await fetch(`https://www.googleapis.com/upload/drive/v3/files/${d.files[0].id}?uploadType=media`,{method:'PATCH',headers:{Authorization:`Bearer ${accessToken}`,'Content-Type':'application/json'},body:content});}
+    else{const meta=JSON.stringify({name:filename,parents:[folderId]});const form=new FormData();form.append('metadata',new Blob([meta],{type:'application/json'}));form.append('file',new Blob([content],{type:'application/json'}));await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{Authorization:`Bearer ${accessToken}`},body:form});}
+  }catch(e){localStorage.setItem('sb_notes_local',JSON.stringify(notes));}
+}
+async function deleteFromDrive(id){
+  if(!accessToken||!folderId)return;
+  try{const r=await fetch(`https://www.googleapis.com/drive/v3/files?q='${folderId}' in parents and name='${id}.json' and trashed=false&fields=files(id)`,{headers:{Authorization:`Bearer ${accessToken}`}});const d=await r.json();if(d.files&&d.files.length>0)await fetch(`https://www.googleapis.com/drive/v3/files/${d.files[0].id}`,{method:'DELETE',headers:{Authorization:`Bearer ${accessToken}`}});}catch(e){}
+}
+async function fetchCal(){
+  const el=document.getElementById('cal-list');
+  if(!accessToken){el.innerHTML='<div class="cal-empty">Google 연동 후<br>일정이 표시돼요</div>';return;}
+  el.innerHTML='<div class="cal-empty">로딩 중...</div>';
+  try{
+    const now=new Date(),end=new Date(now);end.setDate(end.getDate()+1);
+    const r=await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${now.toISOString()}&timeMax=${end.toISOString()}&singleEvents=true&orderBy=startTime&maxResults=8`,{headers:{Authorization:`Bearer ${accessToken}`}});
+    const d=await r.json();
+    if(!d.items||!d.items.length){el.innerHTML='<div class="cal-empty">오늘 일정 없음</div>';return;}
+    el.innerHTML=d.items.map(ev=>{const st=ev.start.dateTime?new Date(ev.start.dateTime):new Date(ev.start.date);const ts=ev.start.dateTime?st.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'종일';const atts=(ev.attendees||[]).map(a=>a.email).join(', ');return `<div class="cal-item" onclick="fillMeeting('${(ev.summary||'').replace(/'/g,"\\'")}','${ts}','${atts}')"><div class="cal-title">${ev.summary||'(제목 없음)'}</div><div class="cal-time">🕐 ${ts}</div></div>`;}).join('');
+  }catch(e){el.innerHTML='<div class="cal-empty" style="color:var(--rose)">로드 실패</div>';}
+}
+function fillMeeting(t,time,att){showView('meeting');document.getElementById('m-title').value=t;document.getElementById('m-time').value=time;document.getElementById('m-att').value=att;}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function newNote(){const id=uid();const n={id,title:'',body:'',tags:[],created:Date.now(),updated:Date.now()};notes.unshift(n);updateCount();renderNoteList();loadNote(id);}
+function loadNote(id){const n=notes.find(x=>x.id===id);if(!n)return;currentId=id;document.getElementById('ed-title').value=n.title;document.getElementById('ed-body').value=n.body;currentTags=[...(n.tags||[])];renderTagChips();renderNoteList();renderBacklinks(id);renderOutlinks(n.body);document.getElementById('ai-body').innerHTML='<div class="ai-empty"><div class="ai-empty-icon">🧠</div><div class="ai-empty-txt">분석하기를 눌러보세요</div></div>';}
+async function saveNote(){if(!currentId)return;const n=notes.find(x=>x.id===currentId);if(!n)return;n.title=document.getElementById('ed-title').value.trim()||'(제목 없음)';n.body=document.getElementById('ed-body').value;n.tags=[...currentTags];n.updated=Date.now();updateCount();renderNoteList();renderBacklinks(currentId);renderOutlinks(n.body);await saveToDrive(n);toast('저장됐어요 ✓');}
+async function deleteNote(){if(!currentId)return;if(!confirm('삭제할까요?'))return;await deleteFromDrive(currentId);notes=notes.filter(x=>x.id!==currentId);updateCount();renderNoteList();if(notes.length)loadNote(notes[0].id);else newNote();}
+function updateCount(){document.getElementById('note-count').textContent=notes.length+' notes';}
+function renderNoteList(){const el=document.getElementById('note-list');if(!notes.length){el.innerHTML='<div style="font-size:11px;color:var(--text3);padding:8px 10px">+ 버튼으로 노트 추가</div>';return;}el.innerHTML=notes.map(n=>`<div class="note-item${n.id===currentId?' active':''}" onclick="loadNote('${n.id}')"><div class="note-title">${n.title||'(제목 없음)'}</div><div class="note-meta">${new Date(n.updated).toLocaleDateString('ko-KR',{month:'short',day:'numeric'})}</div>${n.tags&&n.tags.length?`<div class="note-tags">${n.tags.map(t=>`<span class="mini-tag">#${t}</span>`).join('')}</div>`:''}</div>`).join('');}
+function addTag(e){if(e.key!=='Enter')return;const inp=document.getElementById('tag-input');const v=inp.value.replace(/^#/,'').trim();if(v&&!currentTags.includes(v)){currentTags.push(v);renderTagChips();}inp.value='';}
+function removeTag(t){currentTags=currentTags.filter(x=>x!==t);renderTagChips();}
+function renderTagChips(){const row=document.getElementById('tag-row');const inp=document.getElementById('tag-input');row.innerHTML='';currentTags.forEach(t=>{const c=document.createElement('span');c.className='tag-chip';c.textContent='#'+t;c.onclick=()=>removeTag(t);row.appendChild(c);});row.appendChild(inp);}
+function renderBacklinks(id){const n=notes.find(x=>x.id===id);if(!n)return;const refs=notes.filter(x=>x.id!==id&&(x.body||'').includes('[['+n.title+']]'));document.getElementById('bl-list').innerHTML=refs.length?refs.map(r=>`<div class="bl-item" onclick="loadNote('${r.id}')">← ${r.title||'(제목 없음)'}</div>`).join(''):'<div class="no-link">이 노트를 참조하는<br>노트가 없어요</div>';}
+function renderOutlinks(body){const ms=[...(body||'').matchAll(/\[\[(.+?)\]\]/g)].map(m=>m[1]);const u=[...new Set(ms)];document.getElementById('ol-list').innerHTML=u.length?u.map(t=>{const n=notes.find(x=>x.title===t);return `<div class="bl-item" style="color:var(--amber)" onclick="${n?`loadNote('${n.id}')`:'newNote()'}">→ ${t}${n?'':' (없음)'}</div>`;}).join(''):'<div class="no-link">[[노트이름]] 으로<br>링크를 만들어보세요</div>';}
+function showView(v){document.querySelectorAll('.nav-tab').forEach((t,i)=>t.classList.toggle('on',['notes','graph','meeting'][i]===v));document.getElementById('view-notes').style.display=v==='notes'?'flex':'none';const gv=document.getElementById('view-graph');gv.style.display=v==='graph'?'flex':'none';document.getElementById('view-meeting').style.display=v==='meeting'?'flex':'none';if(v==='graph')initGraph();}
+function initGraph(){
+  const canvas=document.getElementById('gc');const rect=canvas.parentElement.getBoundingClientRect();canvas.width=rect.width;canvas.height=rect.height-46;const ctx=canvas.getContext('2d');
+  if(!notes.length){ctx.fillStyle='#55556a';ctx.font='14px Noto Sans KR';ctx.textAlign='center';ctx.fillText('노트를 추가하면 그래프가 표시돼요',canvas.width/2,canvas.height/2);return;}
+  const gN=notes.map((n,i)=>{const a=(i/notes.length)*Math.PI*2,r=Math.min(canvas.width,canvas.height)*0.3;return{id:n.id,title:n.title||'(제목 없음)',x:canvas.width/2+Math.cos(a)*r,y:canvas.height/2+Math.sin(a)*r,vx:0,vy:0};});
+  const gE=[];notes.forEach(n=>{const ms=[...(n.body||'').matchAll(/\[\[(.+?)\]\]/g)].map(m=>m[1]);ms.forEach(t=>{const x=notes.find(x=>x.title===t);if(x)gE.push({from:n.id,to:x.id});});});
+  document.getElementById('graph-sub').textContent=`${notes.length}개 노트 · ${gE.length}개 연결`;
+  if(graphAnim)cancelAnimationFrame(graphAnim);
+  function tick(){
+    gN.forEach(a=>{gN.forEach(b=>{if(a===b)return;const dx=a.x-b.x,dy=a.y-b.y,d=Math.sqrt(dx*dx+dy*dy)||1,f=1200/(d*d);a.vx+=dx/d*f;a.vy+=dy/d*f;});});
+    gE.forEach(e=>{const a=gN.find(x=>x.id===e.from),b=gN.find(x=>x.id===e.to);if(!a||!b)return;const dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)||1,f=(d-120)*0.03;a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f;});
+    gN.forEach(n=>{if(dragging===n)return;n.vx+=(canvas.width/2-n.x)*0.005;n.vy+=(canvas.height/2-n.y)*0.005;n.vx*=0.85;n.vy*=0.85;n.x=Math.max(20,Math.min(canvas.width-20,n.x+n.vx));n.y=Math.max(20,Math.min(canvas.height-20,n.y+n.vy));});
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    gE.forEach(e=>{const a=gN.find(x=>x.id===e.from),b=gN.find(x=>x.id===e.to);if(!a||!b)return;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle='rgba(108,99,255,0.3)';ctx.lineWidth=1.5;ctx.stroke();});
+    gN.forEach(n=>{const c=gE.filter(e=>e.from===n.id||e.to===n.id).length,r=6+c*2.5;ctx.beginPath();ctx.arc(n.x,n.y,r,0,Math.PI*2);ctx.fillStyle=n.id===currentId?'#6c63ff':'#2c2c3e';ctx.strokeStyle=n.id===currentId?'#9b8ef5':'#3a3a50';ctx.lineWidth=1.5;ctx.fill();ctx.stroke();ctx.fillStyle='#ddddf0';ctx.font='10px Noto Sans KR';ctx.textAlign='center';ctx.fillText(n.title.slice(0,10)+(n.title.length>10?'…':''),n.x,n.y+r+13);});
+    graphAnim=requestAnimationFrame(tick);
+  }
+  tick();
+  canvas.onmousedown=e=>{const rc=canvas.getBoundingClientRect(),mx=e.clientX-rc.left,my=e.clientY-rc.top;dragging=gN.find(n=>Math.hypot(n.x-mx,n.y-my)<16)||null;if(dragging){dragOffX=dragging.x-mx;dragOffY=dragging.y-my;}};
+  canvas.onmousemove=e=>{if(!dragging)return;const rc=canvas.getBoundingClientRect();dragging.x=e.clientX-rc.left+dragOffX;dragging.y=e.clientY-rc.top+dragOffY;};
+  canvas.onmouseup=e=>{if(dragging){const rc=canvas.getBoundingClientRect(),mx=e.clientX-rc.left,my=e.clientY-rc.top;if(Math.abs(dragging.x-mx-dragOffX)<4&&Math.abs(dragging.y-my-dragOffY)<4){loadNote(dragging.id);showView('notes');}}dragging=null;};
+}
+async function runAI(mode){
+  const apiKey=localStorage.getItem('sb_apikey');if(!apiKey){openSettings();return;}
+  const btn=document.getElementById('ai-btn');
+  const el=mode==='meeting'?document.getElementById('meet-ai-body'):document.getElementById('ai-body');
+  if(btn){btn.disabled=true;btn.innerHTML='<div class="spin"></div> 분석 중...';}
+  el.innerHTML='<div class="ai-empty"><div class="spin" style="width:20px;height:20px;border-width:2.5px;margin:0 auto"></div><div class="ai-empty-txt" style="margin-top:10px">Claude가 분석하고 있어요...</div></div>';
+  const ctx=notes.slice(0,15).map(n=>`[${n.title||'(제목 없음)'}]: ${(n.body||'').slice(0,300)}`).join('\n');
+  let sys,prompt;
+  if(mode==='note'){
+    const n=notes.find(x=>x.id===currentId);if(!n){if(btn){btn.disabled=false;btn.innerHTML='✨ 이 노트 분석';}return;}
+    sys='당신은 지식 연결 전문가입니다. JSON으로만 응답하세요.';
+    prompt=`노트:\n제목: ${n.title}\n내용: ${n.body}\n태그: ${n.tags.join(', ')}\n\n전체 노트:\n${ctx}\n\nJSON 형식:\n{"summary":"요약","connections":"다른 노트와의 연결고리","ideas":"아이디어 3-4가지","actions":"액션 - [ ] 형식","tags":["태그1","태그2"]}`;
+  }else{
+    const t=document.getElementById('m-title').value,time=document.getElementById('m-time').value,att=document.getElementById('m-att').value,body=document.getElementById('m-body').value,mctx=document.getElementById('m-ctx').value;
+    if(!body&&!t){el.innerHTML='<div class="ai-empty"><div class="ai-empty-txt">내용을 입력해주세요</div></div>';if(btn){btn.disabled=false;btn.innerHTML='✨ 이 노트 분석';}return;}
+    sys='당신은 회의록 전문가입니다. JSON으로만 응답하세요.';
+    prompt=`회의:\n제목: ${t}\n시간: ${time}\n참석자: ${att}\n내용: ${body}\n맥락: ${mctx}\n\n기존 노트:\n${ctx}\n\nJSON 형식:\n{"summary":"요약","markdown":"마크다운 회의록","connections":"기존 노트 연결점","ideas":"파생 아이디어 3가지","actions":"액션 - [ ] 형식","tags":["태그1","태그2"]}`;
+  }
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:2000,system:sys,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();if(data.error)throw new Error(data.error.message);
+    const r=JSON.parse(data.content[0].text.trim().replace(/```json|```/g,'').trim());
+    lastMD=r.markdown||'';renderAIResult(r,el);
+    if(mode==='meeting'&&r.markdown){const id=uid(),mt=document.getElementById('m-title').value||'회의록 '+new Date().toLocaleDateString('ko-KR');const note={id,title:mt,body:r.markdown,tags:r.tags||[],created:Date.now(),updated:Date.now()};notes.unshift(note);updateCount();renderNoteList();await saveToDrive(note);toast('회의록이 Drive에 저장됐어요 ✓');}
+  }catch(e){el.innerHTML=`<div class="ai-block" style="border-color:var(--rose)"><div class="ai-bh" style="color:var(--rose)">⚠️ 오류</div><div class="ai-bb">${e.message}</div></div>`;}
+  if(btn){btn.disabled=false;btn.innerHTML='✨ 이 노트 분석';}
+}
+function renderAIResult(r,el){let h='';if(r.summary)h+=`<div class="ai-block sum"><div class="ai-bh">💡 요약</div><div class="ai-bb">${r.summary}</div></div>`;if(r.connections)h+=`<div class="ai-block conn"><div class="ai-bh">🔗 연결고리</div><div class="ai-bb">${r.connections}</div></div>`;if(r.ideas)h+=`<div class="ai-block idea"><div class="ai-bh">💫 아이디어</div><div class="ai-bb">${r.ideas}</div></div>`;if(r.actions)h+=`<div class="ai-block act"><div class="ai-bh">✅ 액션</div><div class="ai-bb">${r.actions}</div></div>`;if(r.tags&&r.tags.length)h+=`<div class="ai-block"><div class="ai-bh" style="color:var(--text3)">🏷️ 태그</div><div class="ai-tags">${r.tags.map(t=>`<span class="ai-tag">#${t}</span>`).join('')}</div></div>`;if(r.markdown)h+=`<button class="copy-md" onclick="copyMD()">📋 마크다운 복사</button>`;el.innerHTML=h;}
+function copyMD(){if(!lastMD)return;navigator.clipboard.writeText(lastMD).then(()=>toast('복사됐어요 ✓'));}
+function openSettings(){document.getElementById('s-apikey').value=localStorage.getItem('sb_apikey')||'';document.getElementById('settings-overlay').classList.add('open');}
+function closeSettings(){document.getElementById('settings-overlay').classList.remove('open');}
+function saveSettings(){const k=document.getElementById('s-apikey').value.trim();if(k)localStorage.setItem('sb_apikey',k);closeSettings();toast('저장됐어요 ✓');}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+</script>
+</body>
+</html>
